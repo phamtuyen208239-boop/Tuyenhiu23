@@ -1,0 +1,1605 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>Tra Cứu Mã Số & Phân Loại Khóa Việt-Tiệp</title>
+<style>
+  :root {
+    --bg-deep: #070b19;
+    --glass-bg: rgba(18, 25, 48, 0.72);
+    --glass-card-bg: rgba(255, 255, 255, 0.085);
+    --glass-border: rgba(255, 255, 255, 0.22);
+    --text-main: #ffffff;
+    --text-sub: #cbd5e1;
+    --rainbow-grad: linear-gradient(125deg, #ff3b30, #ff9500, #ffcc00, #34c759, #00c7be, #007aff, #af52de, #ff2d55);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+  }
+
+  html, body {
+    width: 100%;
+    max-width: 100vw;
+    overflow-x: hidden;
+    background-color: var(--bg-deep);
+    color: var(--text-main);
+    min-height: 100vh;
+    padding-bottom: 84px;
+    touch-action: manipulation;
+  }
+
+  /* Nền cực quang nhẹ GPU, không gây giật lag trên iPhone */
+  .aurora-bg {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background:
+      radial-gradient(circle at 12% 15%, rgba(0, 122, 255, 0.34), transparent 46%),
+      radial-gradient(circle at 88% 25%, rgba(175, 82, 222, 0.32), transparent 48%),
+      radial-gradient(circle at 25% 88%, rgba(0, 199, 190, 0.28), transparent 46%),
+      radial-gradient(circle at 82% 82%, rgba(255, 45, 85, 0.24), transparent 46%),
+      #070b19;
+    pointer-events: none;
+  }
+
+  /* Thẻ kính tối ưu hiệu năng iOS Safari */
+  .glass-card {
+    background: var(--glass-card-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    border-radius: 18px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+  }
+
+  /* Hiệu ứng kính lướt nhẹ chỉ áp dụng trên header & hero để tiết kiệm GPU */
+  .glass-shimmer::after {
+    content: "";
+    position: absolute;
+    top: -50%;
+    left: -130%;
+    width: 55%;
+    height: 200%;
+    background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.18) 50%, rgba(255,255,255,0) 100%);
+    transform: rotate(25deg);
+    animation: shimmerSweep 6.5s infinite ease-in-out;
+    pointer-events: none;
+    will-change: left;
+  }
+
+  @keyframes shimmerSweep {
+    0% { left: -130%; }
+    40%, 100% { left: 160%; }
+  }
+
+  .rainbow-border {
+    border: 1.5px solid transparent;
+    background-image: linear-gradient(rgba(16, 22, 42, 0.86), rgba(16, 22, 42, 0.86)), var(--rainbow-grad);
+    background-origin: border-box;
+    background-clip: padding-box, border-box;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 12px;
+  }
+
+  button, a, input, select {
+    font-family: inherit;
+    touch-action: manipulation;
+  }
+
+  button, a {
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* Header gọn gàng trên mọi kích thước màn hình */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    gap: 10px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand-badge {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--rainbow-grad);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 16px;
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  .brand-text h1 {
+    font-size: 15.5px;
+    font-weight: 800;
+    background: linear-gradient(90deg, #fff, #7dd3fc, #f472b6, #fde047);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    white-space: nowrap;
+  }
+
+  .brand-text p {
+    font-size: 11.5px;
+    color: var(--text-sub);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .btn-header {
+    min-height: 40px;
+    padding: 8px 13px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.28);
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .btn-header.primary {
+    background: linear-gradient(135deg, #007aff, #af52de);
+    border: none;
+  }
+
+  .btn-header:active { transform: scale(0.96); }
+
+  /* Hero Section */
+  .hero-section {
+    padding: 18px 16px;
+    margin-bottom: 16px;
+    display: grid;
+    grid-template-columns: 1.3fr 0.7fr;
+    align-items: center;
+    gap: 14px;
+  }
+
+  @media (max-width: 720px) {
+    .hero-section {
+      grid-template-columns: 1fr;
+      text-align: center;
+    }
+  }
+
+  .hero-title {
+    font-size: clamp(20px, 5vw, 32px);
+    font-weight: 900;
+    line-height: 1.22;
+    margin-bottom: 8px;
+  }
+
+  .rainbow-text {
+    background: var(--rainbow-grad);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero-desc {
+    font-size: 13.5px;
+    color: var(--text-sub);
+    line-height: 1.5;
+    margin-bottom: 12px;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  @media (max-width: 720px) {
+    .hero-stats { justify-content: center; }
+  }
+
+  .stat-pill {
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .hero-3d-stage {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 145px;
+  }
+
+  .floating-lock-3d {
+    width: 130px;
+    height: 150px;
+    animation: hover3D 4.2s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  @keyframes hover3D {
+    0%, 100% { transform: translateY(0px) rotate(-3deg); }
+    50% { transform: translateY(-8px) rotate(3deg); }
+  }
+
+  /* Thanh tìm kiếm */
+  .search-panel {
+    padding: 14px;
+    margin-bottom: 16px;
+  }
+
+  .search-box-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 14px;
+    font-size: 16px;
+    pointer-events: none;
+  }
+
+  .search-input {
+    width: 100%;
+    min-height: 46px;
+    padding: 11px 44px 11px 40px;
+    border-radius: 13px;
+    border: 1.5px solid rgba(255, 255, 255, 0.28);
+    background: rgba(11, 17, 34, 0.85);
+    color: #fff;
+    font-size: 16px; /* Tránh tự động zoom trên iOS Safari */
+    outline: none;
+  }
+
+  .search-input:focus {
+    border-color: #38bdf8;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
+  }
+
+  .clear-btn {
+    position: absolute;
+    right: 8px;
+    background: rgba(255,255,255,0.2);
+    border: none;
+    color: #fff;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+  }
+
+  /* Tabs phân loại */
+  .category-tabs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .category-tabs::-webkit-scrollbar { display: none; }
+
+  .cat-btn {
+    white-space: nowrap;
+    min-height: 40px;
+    padding: 9px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.22);
+    background: rgba(255,255,255,0.08);
+    color: var(--text-sub);
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .cat-btn.active {
+    color: #fff;
+    background: linear-gradient(135deg, #007aff, #00c7be, #af52de);
+    border-color: transparent;
+  }
+
+  /* Bảng phân loại đầu mã */
+  .taxonomy-section { margin-bottom: 18px; }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    padding: 0 2px;
+    gap: 8px;
+  }
+
+  .section-header h2 {
+    font-size: 16px;
+    font-weight: 800;
+  }
+
+  .taxonomy-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+  }
+
+  .tax-card {
+    padding: 13px;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+  }
+  .tax-card:active { transform: scale(0.98); }
+
+  .tax-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 5px;
+    gap: 6px;
+  }
+
+  .tax-title { font-size: 14px; font-weight: 800; color: #fff; }
+  .tax-count { font-size: 11px; padding: 3px 8px; border-radius: 99px; background: rgba(255,255,255,0.16); font-weight: 700; flex-shrink: 0; }
+  .tax-codes { font-size: 12px; color: #7dd3fc; font-weight: 700; margin-bottom: 4px; }
+  .tax-desc { font-size: 12px; color: var(--text-sub); line-height: 1.4; }
+
+  /* Lưới thẻ sản phẩm */
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+    gap: 14px;
+  }
+
+  @media (max-width: 400px) {
+    .products-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .product-card {
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .card-badge-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    gap: 6px;
+  }
+
+  .code-pill {
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #fde047;
+  }
+
+  .cat-tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 99px;
+    background: rgba(56, 189, 248, 0.22);
+    color: #bae6fd;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    white-space: nowrap;
+  }
+
+  .visual-stage {
+    height: 145px;
+    border-radius: 14px;
+    background: radial-gradient(circle at 50% 35%, rgba(255,255,255,0.16), rgba(11,17,34,0.65));
+    border: 1px solid rgba(255,255,255,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 11px;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .visual-stage img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .visual-stage svg {
+    width: 110px;
+    height: 110px;
+  }
+
+  .card-title {
+    font-size: 15.5px;
+    font-weight: 800;
+    margin-bottom: 6px;
+    color: #fff;
+    line-height: 1.35;
+  }
+
+  .card-specs {
+    font-size: 12.5px;
+    color: var(--text-sub);
+    line-height: 1.45;
+    margin-bottom: 12px;
+  }
+
+  .card-footer {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr auto auto;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .btn-card {
+    min-height: 40px;
+    padding: 8px 9px;
+    border-radius: 11px;
+    border: 1px solid rgba(255,255,255,0.25);
+    background: rgba(255,255,255,0.11);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+
+  .btn-card:active { transform: scale(0.95); }
+  .btn-card.primary {
+    background: linear-gradient(135deg, #007aff, #00c7be);
+    border: none;
+  }
+  .btn-card.danger {
+    background: rgba(239, 68, 68, 0.24);
+    border-color: rgba(239, 68, 68, 0.45);
+    color: #fecaca;
+    padding: 8px 10px;
+  }
+  .btn-card.icon-only {
+    padding: 8px 10px;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 7, 18, 0.85);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    z-index: 999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-box {
+    width: 100%;
+    max-width: 490px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 18px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    gap: 8px;
+  }
+
+  .btn-close {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.3);
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+    font-size: 16px;
+    font-weight: bold;
+    flex-shrink: 0;
+  }
+
+  .modal-3d-viewer {
+    min-height: 195px;
+    border-radius: 15px;
+    background: radial-gradient(circle, rgba(255,255,255,0.18), rgba(11,17,34,0.8));
+    border: 1px solid rgba(255,255,255,0.2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 14px;
+    padding: 12px;
+  }
+
+  .viewer-obj {
+    transition: transform 0.06s linear;
+    will-change: transform;
+  }
+
+  .viewer-obj svg {
+    width: 130px;
+    height: 130px;
+  }
+
+  .viewer-obj img {
+    max-height: 145px;
+    max-width: 100%;
+    border-radius: 10px;
+    object-fit: contain;
+  }
+
+  .rotate-slider-wrap {
+    width: 92%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+    font-size: 12.5px;
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .rotate-slider-wrap input[type="range"] {
+    flex: 1;
+    height: 30px;
+    accent-color: #38bdf8;
+  }
+
+  .spec-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 14px;
+    font-size: 13px;
+  }
+
+  .spec-table td {
+    padding: 8px 6px;
+    border-bottom: 1px solid rgba(255,255,255,0.14);
+    vertical-align: top;
+  }
+
+  .spec-table td:first-child { color: var(--text-sub); width: 34%; }
+  .spec-table td:last-child { font-weight: 700; color: #fff; word-break: break-word; }
+
+  .modal-actions-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  /* Form thêm / sửa */
+  .form-group { margin-bottom: 11px; }
+  .form-group label {
+    display: block;
+    font-size: 12.5px;
+    color: var(--text-sub);
+    margin-bottom: 4px;
+    font-weight: 700;
+  }
+  .form-control {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border-radius: 11px;
+    border: 1px solid rgba(255,255,255,0.28);
+    background: rgba(11, 17, 34, 0.85);
+    color: #fff;
+    font-size: 16px;
+  }
+
+  .img-preview-box {
+    margin-top: 8px;
+    display: none;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255,255,255,0.06);
+    padding: 8px;
+    border-radius: 10px;
+  }
+  .img-preview-box img {
+    width: 56px;
+    height: 56px;
+    object-fit: cover;
+    border-radius: 8px;
+  }
+
+  .backup-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 34px 16px;
+    grid-column: 1 / -1;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: rgba(15, 23, 42, 0.96);
+    border: 1px solid #38bdf8;
+    color: #fff;
+    padding: 11px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    z-index: 2000;
+    transition: transform 0.25s ease;
+    max-width: 90vw;
+    text-align: center;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="aurora-bg"></div>
+
+<div class="container">
+  <!-- Header -->
+  <header class="glass-card glass-shimmer">
+    <div class="brand">
+      <div class="brand-badge">VT</div>
+      <div class="brand-text">
+        <h1>VIỆT-TIỆP CATALOG 3D</h1>
+        <p>Tra cứu mã số • Phân loại • Quản lý</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn-header" id="btnOpenBackup">💾 Sao lưu</button>
+      <button type="button" class="btn-header primary" id="btnOpenAdd">+ Thêm mã</button>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero-section glass-card glass-shimmer rainbow-border">
+    <div>
+      <h2 class="hero-title">Phân Loại & Tra Cứu Mã <span class="rainbow-text">Khóa Việt-Tiệp</span></h2>
+      <p class="hero-desc">
+        Hệ thống tra cứu nhanh theo đầu mã số chuẩn Việt-Tiệp. Hỗ trợ tìm không dấu, thêm/sửa/xóa mã thực tế và sao lưu dữ liệu an toàn trên điện thoại.
+      </p>
+      <div class="hero-stats">
+        <span class="stat-pill">🔐 6 Nhóm Chủng Loại</span>
+        <span class="stat-pill" id="totalCountPill">📦 18 Mã Khóa</span>
+      </div>
+    </div>
+    <div class="hero-3d-stage">
+      <div class="floating-lock-3d">
+        <svg viewBox="0 0 200 230" width="130" height="150">
+          <defs>
+            <linearGradient id="brass3d" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="45%" stop-color="#eab308"/>
+              <stop offset="100%" stop-color="#713f12"/>
+            </linearGradient>
+            <linearGradient id="steel3d" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#94a3b8"/>
+              <stop offset="50%" stop-color="#f8fafc"/>
+              <stop offset="100%" stop-color="#475569"/>
+            </linearGradient>
+          </defs>
+          <path d="M62 95 V58 C62 32, 138 32, 138 58 V95" fill="none" stroke="url(#steel3d)" stroke-width="18" stroke-linecap="round"/>
+          <rect x="46" y="92" width="116" height="114" rx="18" fill="#713f12"/>
+          <rect x="38" y="88" width="116" height="114" rx="18" fill="url(#brass3d)" stroke="#fef9c3" stroke-width="1.5"/>
+          <circle cx="96" cy="128" r="24" fill="rgba(113,63,18,0.28)" stroke="#fef08a" stroke-width="1.5"/>
+          <text x="96" y="133" text-anchor="middle" fill="#fef9c3" font-size="14" font-weight="900">VT</text>
+          <text x="96" y="162" text-anchor="middle" fill="#422006" font-size="11" font-weight="900">VIỆT-TIỆP</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tìm kiếm & Bộ lọc -->
+  <section class="search-panel glass-card">
+    <div class="search-box-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="search" id="searchInput" class="search-input" placeholder="Tìm mã (01504, 04991...) hoặc gõ không dấu (khoa treo, tay gat)...">
+      <button type="button" class="clear-btn" id="clearSearchBtn" aria-label="Xóa tìm kiếm">✕</button>
+    </div>
+    <div class="category-tabs" id="categoryTabs"></div>
+  </section>
+
+  <!-- Phân loại theo đầu mã -->
+  <section class="taxonomy-section">
+    <div class="section-header">
+      <h2>🗂️ Phân Loại Theo Đầu Mã Số Việt-Tiệp</h2>
+    </div>
+    <div class="taxonomy-grid" id="taxonomyGrid"></div>
+  </section>
+
+  <!-- Danh sách sản phẩm -->
+  <section>
+    <div class="section-header">
+      <h2 id="resultHeading">📦 Danh Sách Mã Số & Hình Minh Họa (18)</h2>
+    </div>
+    <div class="products-grid" id="productsGrid"></div>
+  </section>
+</div>
+
+<!-- Modal Chi Tiết & Xoay 3D -->
+<div class="modal-backdrop" id="detailModal">
+  <div class="modal-box glass-card rainbow-border">
+    <div class="modal-header">
+      <div>
+        <span class="code-pill" id="mCode">01504</span>
+        <span class="cat-tag" id="mCat" style="margin-left:6px;">Khóa Treo</span>
+      </div>
+      <button type="button" class="btn-close" id="btnCloseDetail" aria-label="Đóng">✕</button>
+    </div>
+    <h3 id="mTitle" style="font-size:18px; font-weight:800; margin-bottom:10px;"></h3>
+
+    <div class="modal-3d-viewer">
+      <div class="viewer-obj" id="viewerObj"></div>
+      <div class="rotate-slider-wrap">
+        <span>🔄 Xoay 3D:</span>
+        <input type="range" id="rotateRange" min="-180" max="180" value="0">
+        <span id="degLabel">0°</span>
+      </div>
+    </div>
+
+    <table class="spec-table" id="mSpecTable"></table>
+
+    <div class="modal-actions-grid">
+      <a id="mGoogleImgBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-card primary" style="padding:11px;">
+        🖼️ Ảnh Thật Google
+      </a>
+      <button type="button" class="btn-card" id="btnCopyCode" style="padding:11px;">
+        📋 Sao Chép Mã
+      </button>
+      <button type="button" class="btn-card" id="btnModalEdit" style="padding:11px;">
+        ✏️ Sửa Thông Tin
+      </button>
+      <button type="button" class="btn-card danger" id="btnModalDelete" style="padding:11px;">
+        🗑️ Xóa Mã Này
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Thêm / Sửa Mã -->
+<div class="modal-backdrop" id="formModal">
+  <div class="modal-box glass-card rainbow-border">
+    <div class="modal-header">
+      <h3 id="formModalTitle" style="font-size:17px; font-weight:800;">➕ Thêm Mã Khóa Việt-Tiệp</h3>
+      <button type="button" class="btn-close" id="btnCloseForm" aria-label="Đóng">✕</button>
+    </div>
+    <form id="productForm">
+      <input type="hidden" id="editingOriginalCode" value="">
+      <div class="form-group">
+        <label>Mã số Việt-Tiệp *</label>
+        <input type="text" id="fCode" class="form-control" placeholder="Ví dụ: 01604 hoặc 04995" required>
+      </div>
+      <div class="form-group">
+        <label>Tên sản phẩm *</label>
+        <input type="text" id="fName" class="form-control" placeholder="Ví dụ: Khóa treo cầu dài 60mm" required>
+      </div>
+      <div class="form-group">
+        <label>Phân loại nhóm *</label>
+        <select id="fCat" class="form-control">
+          <option value="treo">1. Khóa Treo (Đầu 01xxx)</option>
+          <option value="ngang">2. Khóa Cầu Ngang / Chống Cắt (Đầu 02xxx)</option>
+          <option value="taygat">3. Khóa Tay Gạt Cửa Gỗ/Nhôm (Đầu 04xxx)</option>
+          <option value="namtron">4. Khóa Nắm Tròn (Đầu 07xxx)</option>
+          <option value="so">5. Khóa Số & Dây Cáp (Đầu 05xxx - 06xxx)</option>
+          <option value="xe">6. Khóa Xe Máy / Cửa Kính (Đầu 08xxx - 09xxx)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Chất liệu</label>
+        <input type="text" id="fMaterial" class="form-control" placeholder="Ví dụ: Đồng thau, càng thép tôi cứng">
+      </div>
+      <div class="form-group">
+        <label>Kích thước</label>
+        <input type="text" id="fSize" class="form-control" placeholder="Ví dụ: Thân rộng 60mm">
+      </div>
+      <div class="form-group">
+        <label>Hệ chìa / Mã</label>
+        <input type="text" id="fKeyType" class="form-control" placeholder="Ví dụ: 4 chìa vi tính chống dò">
+      </div>
+      <div class="form-group">
+        <label>Ứng dụng</label>
+        <input type="text" id="fUsage" class="form-control" placeholder="Ví dụ: Cửa cổng, cửa chính, tủ kho">
+      </div>
+      <div class="form-group">
+        <label>Ảnh thực tế từ điện thoại / máy tính (tùy chọn)</label>
+        <input type="file" id="fImageFile" accept="image/*" class="form-control" style="padding:8px;">
+        <div class="img-preview-box" id="imgPreviewBox">
+          <img id="imgPreviewEl" src="" alt="Xem trước">
+          <button type="button" class="btn-card danger" id="btnRemoveImg">Xóa ảnh</button>
+        </div>
+      </div>
+      <button type="submit" class="btn-card primary" style="width:100%; padding:13px; font-size:14.5px; margin-top:4px;">
+        💾 Lưu Dữ Liệu
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Sao Lưu & Khôi Phục -->
+<div class="modal-backdrop" id="backupModal">
+  <div class="modal-box glass-card rainbow-border">
+    <div class="modal-header">
+      <h3 style="font-size:17px; font-weight:800;">💾 Sao Lưu & Khôi Phục Dữ Liệu</h3>
+      <button type="button" class="btn-close" id="btnCloseBackup" aria-label="Đóng">✕</button>
+    </div>
+    <p style="font-size:13px; color:#cbd5e1; line-height:1.5; margin-bottom:14px;">
+      Toàn bộ danh sách mã khóa và chỉnh sửa của bạn được tự động lưu trên trình duyệt. Bạn có thể tải tệp sao lưu <b>.json</b> về máy hoặc khôi phục lại bất cứ lúc nào.
+    </p>
+    <div class="backup-section">
+      <button type="button" class="btn-card primary" id="btnExportJson" style="padding:12px; font-size:13.5px;">
+        ⬇️ Tải Tệp Sao Lưu (.JSON)
+      </button>
+      <label class="btn-card" style="padding:12px; font-size:13.5px; cursor:pointer;">
+        ⬆️ Khôi Phục Từ Tệp (.JSON)
+        <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none;">
+      </label>
+      <button type="button" class="btn-card danger" id="btnResetDefault" style="padding:12px; font-size:13px; margin-top:6px;">
+        🔄 Khôi Phục Danh Sách Gốc Ban Đầu
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Thông báo</div>
+
+<script>
+  const STORAGE_KEY = "viettiep_catalog_data_v3";
+
+  const CATEGORIES = [
+    { id: "all", name: "Tất cả loại", prefix: "01xxx – 09xxx", desc: "Toàn bộ hệ thống mã khóa Việt-Tiệp" },
+    { id: "treo", name: "1. Khóa Treo", prefix: "Đầu mã 01xxx", desc: "Khóa treo đồng thau, hợp kim gang/thép, càng thường & chống cắt." },
+    { id: "ngang", name: "2. Khóa Cầu Ngang", prefix: "Đầu mã 02xxx", desc: "Khóa chốt ngang thân đồng/thép chịu lực cho cửa cổng, cửa xếp." },
+    { id: "taygat", name: "3. Khóa Tay Gạt", prefix: "Đầu mã 04xxx", desc: "Khóa cửa chính, cửa thông phòng bằng đồng, inox 304, hợp kim." },
+    { id: "namtron", name: "4. Khóa Nắm Tròn", prefix: "Đầu mã 07xxx", desc: "Khóa quả đấm inox bóng/mờ cho cửa phòng ngủ, nhà vệ sinh." },
+    { id: "so", name: "5. Khóa Số & Vali", prefix: "Đầu mã 05xxx - 06xxx", desc: "Khóa mã số 3–4 vòng xoay đổi mật khẩu, khóa dây cáp tiện lợi." },
+    { id: "xe", name: "6. Khóa Xe & Kính", prefix: "Đầu mã 08xxx - 09xxx", desc: "Khóa đĩa xe máy, khóa càng cua, khóa bán nguyệt cửa kính." }
+  ];
+
+  // Giữ nguyên 100% mã sản phẩm và thông số gốc
+  const DEFAULT_PRODUCTS = [
+    { code: "01504", name: "Khóa Treo Đồng 50mm (4 Chìa Vi Tính)", cat: "treo", material: "Thân đồng thau, càng thép tôi cứng", size: "Thân rộng 50mm", keyType: "4 chìa vi tính chống dò", usage: "Cửa cổng, cửa nhà, tủ kho", shape: "padlock_brass" },
+    { code: "01604", name: "Khóa Treo Đồng Cỡ Đại 60mm", cat: "treo", material: "Đồng thau nguyên khối, lò xo inox", size: "Thân rộng 60mm", keyType: "4 chìa vi tính / chìa răng", usage: "Cổng chính, cửa cuốn, kho xưởng", shape: "padlock_brass" },
+    { code: "01501", name: "Khóa Treo Hợp Kim Sơn Tĩnh Điện 50mm", cat: "treo", material: "Hợp kim gang chịu lực phủ sơn", size: "Thân rộng 50mm", keyType: "3 chìa răng truyền thống", usage: "Cửa phụ, tủ đồ, cổng rào", shape: "padlock_steel" },
+    { code: "01509", name: "Khóa Treo Chống Cắt Vai Cao 50mm", cat: "treo", material: "Thép hợp kim mạ Niken chống cắt", size: "50mm - Vai bảo vệ càng", keyType: "4 chìa vi tính rãnh phay", usage: "Cửa ngoài trời chống kìm cộng lực", shape: "padlock_shield" },
+    { code: "02204", name: "Khóa Cầu Ngang Đồng Thau 70mm", cat: "ngang", material: "Thân đồng đặc, chốt thép Ø10mm", size: "Dài 70mm", keyType: "4 chìa vi tính cao cấp", usage: "Cửa sắt hộp, cửa xếp Đài Loan", shape: "horizontal_lock" },
+    { code: "02206", name: "Khóa Cầu Ngang Cỡ Lớn 85mm", cat: "ngang", material: "Đồng thau & thép chịu lực", size: "Dài 85mm", keyType: "4 chìa vi tính", usage: "Cửa cổng lớn, kho bãi công nghiệp", shape: "horizontal_lock" },
+    { code: "04991", name: "Khóa Tay Gạt Inox 304 Thông Phòng", cat: "taygat", material: "Inox SUS 304 chống gỉ sét", size: "Ốp dài 210mm, thân khóa 58mm", keyType: "3 chìa vi tính 2 hàng bi", usage: "Cửa gỗ, cửa nhựa composite thông phòng", shape: "lever_lock" },
+    { code: "04992", name: "Khóa Tay Gạt Đại Sảnh Đồng Thau", cat: "taygat", material: "Đồng thau đúc hoa văn cổ điển", size: "Ốp dài 280mm - Cỡ đại", keyType: "5 chìa vi tính chống sao chép", usage: "Cửa chính 2 cánh, 4 cánh biệt thự", shape: "lever_gold" },
+    { code: "04261", name: "Khóa Tay Gạt Hợp Kim Mạ Niken", cat: "taygat", material: "Hợp kim kẽm cao cấp phủ bóng", size: "Ốp dài 200mm", keyType: "3 chìa răng đồng", usage: "Cửa phòng ngủ, văn phòng", shape: "lever_lock" },
+    { code: "04825", name: "Khóa Tay Gạt Cửa Nhôm Hệ (Xingfa)", cat: "taygat", material: "Inox / Hợp kim nhôm đúc", size: "Thân hẹp chuyên dụng hệ nhôm", keyType: "3 chìa vi tính", usage: "Cửa nhôm kính, cửa lùa hệ 55", shape: "lever_lock" },
+    { code: "07101", name: "Khóa Nắm Tròn Inox 304 Có Chìa", cat: "namtron", material: "Inox 304 bóng/mờ, ruột đồng", size: "Quả đấm Ø53mm, cò 60mm", keyType: "3 chìa răng đồng", usage: "Cửa phòng ngủ, cửa hành lang", shape: "knob_lock" },
+    { code: "07102", name: "Khóa Nắm Tròn Chuyên Dùng Nhà Vệ Sinh", cat: "namtron", material: "Inox 304 chống ẩm ướt", size: "Quả đấm Ø53mm (Nút bấm trong)", keyType: "Không dùng chìa (mở ngoài bằng xu)", usage: "Phòng tắm, WC, nhà vệ sinh", shape: "knob_lock" },
+    { code: "06101", name: "Khóa Số Treo 4 Vòng Đổi Mật Khẩu", cat: "so", material: "Thân hợp kim kẽm, càng thép cứng", size: "Thân rộng 40mm - 4 mã số", keyType: "Mật khẩu 4 số tự cài đặt", usage: "Vali, balo, tủ locker phòng gym", shape: "combo_lock" },
+    { code: "06105", name: "Khóa Số Dây Cáp Lò Xo Đa Năng", cat: "so", material: "Cáp thép bọc nhựa PVC chống trầy", size: "Dài 1000mm, 4 số xoay", keyType: "Mật khẩu 4 chữ số", usage: "Khóa mũ bảo hiểm, xe đạp, vali", shape: "combo_lock" },
+    { code: "08111", name: "Khóa Đĩa Xe Máy Việt-Tiệp Chống Trộm", cat: "xe", material: "Hợp kim kẽm siêu cứng, chốt Ø6mm", size: "Nhỏ gọn bỏ cốp xe", keyType: "2 chìa vi tính chống đoản", usage: "Khóa phanh đĩa xe máy các loại", shape: "disc_lock" },
+    { code: "08121", name: "Khóa Càng Cua Xe Máy / Xe Đạp", cat: "xe", material: "Thép mạ crom chịu lực", size: "Bắt cố định khung càng xe", keyType: "2 chìa răng chắc chắn", usage: "Xe đạp thể thao, xe máy số", shape: "disc_lock" },
+    { code: "09101", name: "Khóa Bán Nguyệt Cửa Kính Cường Lực", cat: "xe", material: "Inox 304 bóng gương", size: "Kẹp kính 10mm – 12mm không khoan", keyType: "3 chìa vi tính", usage: "Cửa kính thủy lực cửa hàng", shape: "knob_lock" },
+    { code: "01404", name: "Khóa Treo Đồng Cỡ Nhỏ 40mm", cat: "treo", material: "Đồng thau nguyên chất", size: "Thân rộng 40mm", keyType: "4 chìa vi tính", usage: "Tủ cá nhân, hòm đồ nghề, cửa sổ", shape: "padlock_brass" }
+  ];
+
+  // Hàm chống XSS (lọc dữ liệu độc hại)
+  function escapeHTML(str) {
+    if (str === null || str === undefined) return "";
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  // Hàm chuẩn hóa chuỗi tiếng Việt không dấu để tìm kiếm nhanh & chính xác
+  function normalizeText(str) {
+    return String(str || "")
+      .normalize("NFD")
+      .replace(/[̀-ͯ]/g, "")
+      .replace(/đ/g, "d")
+      .replace(/Đ/g, "D")
+      .toLowerCase()
+      .trim();
+  }
+
+  // Kiểm tra tính hợp lệ của Data URL ảnh
+  function isSafeImageUrl(url) {
+    if (!url || typeof url !== "string") return false;
+    return /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(url);
+  }
+
+  function renderLockSVG(shape) {
+    switch (shape) {
+      case "padlock_brass":
+        return `<svg viewBox="0 0 140 160">
+          <defs>
+            <linearGradient id="gBrass" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#eab308"/><stop offset="100%" stop-color="#854d0e"/></linearGradient>
+            <linearGradient id="gSteel" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#94a3b8"/><stop offset="50%" stop-color="#f8fafc"/><stop offset="100%" stop-color="#475569"/></linearGradient>
+          </defs>
+          <path d="M44 68 V42 C44 22, 96 22, 96 42 V68" fill="none" stroke="url(#gSteel)" stroke-width="12" stroke-linecap="round"/>
+          <rect x="32" y="66" width="80" height="78" rx="12" fill="#713f12"/>
+          <rect x="27" y="63" width="80" height="78" rx="12" fill="url(#gBrass)" stroke="#fef9c3" stroke-width="1.2"/>
+          <circle cx="67" cy="95" r="16" fill="rgba(113,63,18,0.22)" stroke="#fef08a" stroke-width="1"/>
+          <text x="67" y="100" text-anchor="middle" fill="#fef9c3" font-size="11" font-weight="900">VT</text>
+          <text x="67" y="124" text-anchor="middle" fill="#422006" font-size="8" font-weight="800">VIỆT-TIỆP</text>
+        </svg>`;
+      case "padlock_steel":
+        return `<svg viewBox="0 0 140 160">
+          <path d="M44 68 V42 C44 22, 96 22, 96 42 V68" fill="none" stroke="#cbd5e1" stroke-width="12" stroke-linecap="round"/>
+          <rect x="28" y="63" width="84" height="78" rx="12" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/>
+          <rect x="28" y="116" width="84" height="10" fill="#007aff" opacity="0.85"/>
+          <text x="70" y="96" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="900">VT STEEL</text>
+        </svg>`;
+      case "padlock_shield":
+        return `<svg viewBox="0 0 140 160">
+          <path d="M46 65 V40 C46 24, 94 24, 94 40 V65" fill="none" stroke="#e2e8f0" stroke-width="11"/>
+          <path d="M26 70 L42 42 H54 V66 H86 V42 H98 L114 70 V136 C114 143 108 148 100 148 H40 C32 148 26 143 26 136 Z" fill="#475569" stroke="#cbd5e1" stroke-width="1.5"/>
+          <text x="70" y="106" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="900">CHỐNG CẮT</text>
+          <text x="70" y="122" text-anchor="middle" fill="#fff" font-size="9" font-weight="700">VIỆT-TIỆP</text>
+        </svg>`;
+      case "horizontal_lock":
+        return `<svg viewBox="0 0 160 140">
+          <rect x="14" y="42" width="132" height="14" rx="7" fill="#e2e8f0"/>
+          <rect x="22" y="34" width="116" height="72" rx="14" fill="#eab308" stroke="#fef08a" stroke-width="1.5"/>
+          <circle cx="80" cy="74" r="14" fill="#422006" stroke="#fde047" stroke-width="2"/>
+          <rect x="78" y="66" width="4" height="16" rx="2" fill="#fde047"/>
+          <text x="80" y="100" text-anchor="middle" fill="#422006" font-size="8.5" font-weight="900">CẦU NGANG VT</text>
+        </svg>`;
+      case "lever_lock":
+      case "lever_gold": {
+        const c1 = shape === "lever_gold" ? "#fde047" : "#f8fafc";
+        return `<svg viewBox="0 0 140 160">
+          <rect x="52" y="14" width="36" height="132" rx="18" fill="${c1}" opacity="0.88"/>
+          <circle cx="70" cy="52" r="11" fill="#1e293b"/>
+          <rect x="64" y="47" width="54" height="11" rx="5.5" fill="${c1}"/>
+          <circle cx="70" cy="108" r="9" fill="#0f172a"/>
+          <rect x="68.5" y="103" width="3" height="10" fill="${c1}"/>
+        </svg>`;
+      }
+      case "knob_lock":
+        return `<svg viewBox="0 0 150 150">
+          <circle cx="75" cy="75" r="46" fill="rgba(255,255,255,0.16)" stroke="#cbd5e1" stroke-width="3"/>
+          <circle cx="75" cy="75" r="30" fill="#e2e8f0" stroke="#fff" stroke-width="2"/>
+          <circle cx="67" cy="67" r="10" fill="rgba(255,255,255,0.75)"/>
+          <rect x="73" y="69" width="4" height="13" rx="2" fill="#334155"/>
+        </svg>`;
+      case "combo_lock":
+        return `<svg viewBox="0 0 140 160">
+          <path d="M46 66 V40 C46 22, 94 22, 94 40 V66" fill="none" stroke="#e2e8f0" stroke-width="10" stroke-linecap="round"/>
+          <rect x="34" y="62" width="72" height="82" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="1.8"/>
+          <rect x="44" y="74" width="52" height="12" rx="4" fill="#38bdf8"/>
+          <rect x="44" y="91" width="52" height="12" rx="4" fill="#a855f7"/>
+          <rect x="44" y="108" width="52" height="12" rx="4" fill="#f43f5e"/>
+          <rect x="44" y="125" width="52" height="12" rx="4" fill="#eab308"/>
+          <text x="70" y="83" text-anchor="middle" fill="#fff" font-size="9" font-weight="900">1 - 2 - 3 - 4</text>
+        </svg>`;
+      default:
+        return `<svg viewBox="0 0 150 150">
+          <rect x="34" y="34" width="82" height="82" rx="24" fill="#ef4444" stroke="#fecaca" stroke-width="2"/>
+          <circle cx="75" cy="75" r="20" fill="#0f172a" stroke="#fde047" stroke-width="2.5"/>
+          <text x="75" y="108" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="800">KHÓA XE VT</text>
+        </svg>`;
+    }
+  }
+
+  // Nén ảnh trước khi lưu vào localStorage để tránh tràn bộ nhớ iPhone
+  function compressImageFile(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 640;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL("image/jpeg", 0.78));
+        };
+        img.onerror = () => reject(new Error("Không thể đọc hình ảnh"));
+        img.src = e.target.result;
+      };
+      reader.onerror = () => reject(new Error("Lỗi đọc tệp"));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  let products = [];
+  let activeCategory = "all";
+  let currentModalCode = null;
+  let pendingImageBase64 = null;
+
+  function loadProducts() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          products = parsed.map(item => ({
+            code: String(item.code || "").trim(),
+            name: String(item.name || "").trim(),
+            cat: CATEGORIES.some(c => c.id === item.cat && c.id !== "all") ? item.cat : "treo",
+            material: String(item.material || "Đồng thau / Hợp kim tiêu chuẩn"),
+            size: String(item.size || "Theo thông số thực tế"),
+            keyType: String(item.keyType || "Tiêu chuẩn Việt-Tiệp"),
+            usage: String(item.usage || "Dân dụng & công trình"),
+            shape: String(item.shape || "padlock_brass"),
+            customImage: isSafeImageUrl(item.customImage) ? item.customImage : null
+          }));
+          return;
+        }
+      }
+    } catch (e) {}
+    products = DEFAULT_PRODUCTS.map(p => ({ ...p }));
+    saveProductsToStorage();
+  }
+
+  function saveProductsToStorage() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+      return true;
+    } catch (e) {
+      showToast("⚠️ Bộ nhớ đầy! Hãy tải tệp sao lưu .JSON hoặc giảm bớt ảnh.");
+      return false;
+    }
+  }
+
+  function getCategoryName(catId) {
+    const found = CATEGORIES.find(c => c.id === catId);
+    return found ? found.name.replace(/^\d+\.\s*/, "") : "Khóa Việt-Tiệp";
+  }
+
+  function renderTabs() {
+    const wrap = document.getElementById("categoryTabs");
+    wrap.innerHTML = "";
+    CATEGORIES.forEach(cat => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cat-btn" + (activeCategory === cat.id ? " active" : "");
+      btn.textContent = cat.name;
+      btn.addEventListener("click", () => selectCategory(cat.id, false));
+      wrap.appendChild(btn);
+    });
+  }
+
+  function renderTaxonomy() {
+    const grid = document.getElementById("taxonomyGrid");
+    grid.innerHTML = "";
+    CATEGORIES.filter(c => c.id !== "all").forEach(cat => {
+      const count = products.filter(p => p.cat === cat.id).length;
+      const card = document.createElement("div");
+      card.className = "tax-card glass-card";
+      card.innerHTML = `
+        <div class="tax-top">
+          <span class="tax-title">${escapeHTML(cat.name)}</span>
+          <span class="tax-count">${count} mã</span>
+        </div>
+        <div class="tax-codes">${escapeHTML(cat.prefix)}</div>
+        <div class="tax-desc">${escapeHTML(cat.desc)}</div>
+      `;
+      card.addEventListener("click", () => selectCategory(cat.id, true));
+      grid.appendChild(card);
+    });
+  }
+
+  function renderProducts() {
+    const rawQuery = document.getElementById("searchInput").value;
+    const normQuery = normalizeText(rawQuery);
+    const clearBtn = document.getElementById("clearSearchBtn");
+    clearBtn.style.display = rawQuery.trim() ? "flex" : "none";
+
+    // Tách nhiều từ khóa tìm kiếm thông minh (không phân biệt dấu tiếng Việt)
+    const tokens = normQuery ? normQuery.split(/\s+/).filter(Boolean) : [];
+
+    const filtered = products.filter(item => {
+      const matchCat = activeCategory === "all" || item.cat === activeCategory;
+      if (!matchCat) return false;
+      if (tokens.length === 0) return true;
+
+      const haystack = normalizeText(
+        `${item.code} ${item.name} ${getCategoryName(item.cat)} ${item.material} ${item.size} ${item.keyType} ${item.usage}`
+      );
+      return tokens.every(tok => haystack.includes(tok));
+    });
+
+    document.getElementById("totalCountPill").textContent = `📦 ${products.length} Mã Khóa`;
+    document.getElementById("resultHeading").textContent = `📦 Danh Sách Mã Số & Hình Minh Họa (${filtered.length})`;
+
+    const grid = document.getElementById("productsGrid");
+    grid.innerHTML = "";
+
+    if (filtered.length === 0) {
+      const safeQ = escapeHTML(rawQuery.trim());
+      const googleQuery = encodeURIComponent("khóa việt tiệp " + rawQuery.trim());
+      grid.innerHTML = `
+        <div class="empty-state glass-card">
+          <div style="font-size:32px; margin-bottom:8px;">🔎</div>
+          <h3 style="margin-bottom:6px;">Không tìm thấy mã "${safeQ}"</h3>
+          <p style="font-size:13px; color:#cbd5e1; margin-bottom:14px;">Bạn có thể bấm <b>+ Thêm mã</b> để lưu sản phẩm này hoặc tra ảnh trực tiếp.</p>
+          <a href="https://www.google.com/search?tbm=isch&q=${googleQuery}" target="_blank" rel="noopener noreferrer" class="btn-card primary" style="padding:11px 18px;">
+            🖼️ Tìm ảnh "${safeQ}" trên Google
+          </a>
+        </div>
+      `;
+      return;
+    }
+
+    const fragment = document.createDocumentFragment();
+
+    filtered.forEach(item => {
+      const googleImgUrl = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent("khóa việt tiệp " + item.code + " " + item.name)}`;
+      const visualHtml = isSafeImageUrl(item.customImage)
+        ? `<img src="${item.customImage}" alt="${escapeHTML(item.code)}" loading="lazy">`
+        : renderLockSVG(item.shape);
+
+      const card = document.createElement("article");
+      card.className = "product-card glass-card";
+      card.innerHTML = `
+        <div>
+          <div class="card-badge-row">
+            <span class="code-pill">#${escapeHTML(item.code)}</span>
+            <span class="cat-tag">${escapeHTML(getCategoryName(item.cat))}</span>
+          </div>
+          <div class="visual-stage" data-action="detail">${visualHtml}</div>
+          <div>
+            <h3 class="card-title">${escapeHTML(item.name)}</h3>
+            <p class="card-specs">
+              <b>Chất liệu:</b> ${escapeHTML(item.material)}<br>
+              <b>Kích thước:</b> ${escapeHTML(item.size)}
+            </p>
+          </div>
+        </div>
+        <div class="card-footer">
+          <button type="button" class="btn-card primary" data-action="detail">🔄 Chi tiết</button>
+          <a class="btn-card" href="${googleImgUrl}" target="_blank" rel="noopener noreferrer">🖼️ Ảnh</a>
+          <button type="button" class="btn-card icon-only" data-action="edit" title="Sửa mã">✏️</button>
+          <button type="button" class="btn-card danger" data-action="delete" title="Xóa mã">🗑️</button>
+        </div>
+      `;
+
+      card.querySelectorAll('[data-action="detail"]').forEach(el => {
+        el.addEventListener("click", () => openDetailModal(item.code));
+      });
+      card.querySelector('[data-action="edit"]').addEventListener("click", () => openFormModal(item.code));
+      card.querySelector('[data-action="delete"]').addEventListener("click", () => deleteProduct(item.code));
+
+      fragment.appendChild(card);
+    });
+
+    grid.appendChild(fragment);
+  }
+
+  function selectCategory(catId, scrollToProducts) {
+    activeCategory = catId;
+    renderTabs();
+    renderProducts();
+    if (scrollToProducts) {
+      document.getElementById("resultHeading").scrollIntoView({ behavior: "smooth" });
+    }
+  }
+
+  function openDetailModal(code) {
+    const item = products.find(p => p.code === code);
+    if (!item) return;
+    currentModalCode = item.code;
+
+    document.getElementById("mCode").textContent = "Mã: " + item.code;
+    document.getElementById("mCat").textContent = getCategoryName(item.cat);
+    document.getElementById("mTitle").textContent = item.name;
+
+    const viewer = document.getElementById("viewerObj");
+    viewer.style.transform = "perspective(600px) rotateY(0deg) rotateX(0deg)";
+    document.getElementById("rotateRange").value = 0;
+    document.getElementById("degLabel").textContent = "0°";
+
+    viewer.innerHTML = isSafeImageUrl(item.customImage)
+      ? `<img src="${item.customImage}" alt="${escapeHTML(item.code)}">`
+      : renderLockSVG(item.shape);
+
+    document.getElementById("mSpecTable").innerHTML = `
+      <tr><td>Mã định danh</td><td>${escapeHTML(item.code)} (Chính hãng Việt-Tiệp)</td></tr>
+      <tr><td>Chủng loại</td><td>${escapeHTML(getCategoryName(item.cat))}</td></tr>
+      <tr><td>Chất liệu</td><td>${escapeHTML(item.material)}</td></tr>
+      <tr><td>Kích thước</td><td>${escapeHTML(item.size)}</td></tr>
+      <tr><td>Hệ chìa / Mã</td><td>${escapeHTML(item.keyType)}</td></tr>
+      <tr><td>Ứng dụng</td><td>${escapeHTML(item.usage)}</td></tr>
+    `;
+
+    document.getElementById("mGoogleImgBtn").href =
+      `https://www.google.com/search?tbm=isch&q=${encodeURIComponent("khóa việt tiệp " + item.code + " " + item.name)}`;
+
+    document.getElementById("detailModal").classList.add("open");
+  }
+
+  function openFormModal(editCode = null) {
+    const form = document.getElementById("productForm");
+    form.reset();
+    pendingImageBase64 = null;
+    document.getElementById("imgPreviewBox").style.display = "none";
+    document.getElementById("editingOriginalCode").value = "";
+
+    if (editCode) {
+      const item = products.find(p => p.code === editCode);
+      if (!item) return;
+      document.getElementById("formModalTitle").textContent = "✏️ Sửa Mã Khóa #" + item.code;
+      document.getElementById("editingOriginalCode").value = item.code;
+      document.getElementById("fCode").value = item.code;
+      document.getElementById("fName").value = item.name;
+      document.getElementById("fCat").value = item.cat;
+      document.getElementById("fMaterial").value = item.material;
+      document.getElementById("fSize").value = item.size;
+      document.getElementById("fKeyType").value = item.keyType;
+      document.getElementById("fUsage").value = item.usage;
+
+      if (isSafeImageUrl(item.customImage)) {
+        pendingImageBase64 = item.customImage;
+        document.getElementById("imgPreviewEl").src = item.customImage;
+        document.getElementById("imgPreviewBox").style.display = "flex";
+      }
+    } else {
+      document.getElementById("formModalTitle").textContent = "➕ Thêm Mã Khóa Việt-Tiệp Mới";
+    }
+
+    document.getElementById("formModal").classList.add("open");
+  }
+
+  function deleteProduct(code) {
+    const item = products.find(p => p.code === code);
+    if (!item) return;
+    if (!confirm(`Bạn có chắc muốn xóa mã #${item.code} (${item.name}) không?`)) return;
+
+    products = products.filter(p => p.code !== code);
+    saveProductsToStorage();
+    document.getElementById("detailModal").classList.remove("open");
+    renderTaxonomy();
+    renderProducts();
+    showToast("🗑️ Đã xóa mã #" + code);
+  }
+
+  function copyToClipboardSafe(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(() => {
+        showToast("📋 Đã sao chép: " + text);
+      }).catch(() => fallbackCopy(text));
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  function fallbackCopy(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try {
+      document.execCommand("copy");
+      showToast("📋 Đã sao chép: " + text);
+    } catch (e) {
+      showToast("Không thể tự động sao chép, mã là: " + text);
+    }
+    document.body.removeChild(ta);
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+  }
+
+  // Sự kiện tìm kiếm (debounce nhẹ cho mượt khi gõ nhanh)
+  let searchDebounce = null;
+  document.getElementById("searchInput").addEventListener("input", () => {
+    clearTimeout(searchDebounce);
+    searchDebounce = setTimeout(renderProducts, 80);
+  });
+
+  document.getElementById("clearSearchBtn").addEventListener("click", () => {
+    const inp = document.getElementById("searchInput");
+    inp.value = "";
+    inp.focus();
+    renderProducts();
+  });
+
+  // Sự kiện Modal
+  document.getElementById("btnOpenAdd").addEventListener("click", () => openFormModal(null));
+  document.getElementById("btnOpenBackup").addEventListener("click", () => {
+    document.getElementById("backupModal").classList.add("open");
+  });
+
+  document.getElementById("btnCloseDetail").addEventListener("click", () => {
+    document.getElementById("detailModal").classList.remove("open");
+  });
+  document.getElementById("btnCloseForm").addEventListener("click", () => {
+    document.getElementById("formModal").classList.remove("open");
+  });
+  document.getElementById("btnCloseBackup").addEventListener("click", () => {
+    document.getElementById("backupModal").classList.remove("open");
+  });
+
+  ["detailModal", "formModal", "backupModal"].forEach(id => {
+    document.getElementById(id).addEventListener("click", (e) => {
+      if (e.target.id === id) document.getElementById(id).classList.remove("open");
+    });
+  });
+
+  // Xoay 3D mượt
+  document.getElementById("rotateRange").addEventListener("input", (e) => {
+    const deg = e.target.value;
+    document.getElementById("degLabel").textContent = deg + "°";
+    document.getElementById("viewerObj").style.transform = `perspective(600px) rotateY(${deg}deg) rotateX(6deg)`;
+  });
+
+  // Các nút trong Modal Chi Tiết
+  document.getElementById("btnCopyCode").addEventListener("click", () => {
+    const item = products.find(p => p.code === currentModalCode);
+    if (!item) return;
+    copyToClipboardSafe(`Khóa Việt-Tiệp mã ${item.code} - ${item.name}`);
+  });
+
+  document.getElementById("btnModalEdit").addEventListener("click", () => {
+    document.getElementById("detailModal").classList.remove("open");
+    if (currentModalCode) openFormModal(currentModalCode);
+  });
+
+  document.getElementById("btnModalDelete").addEventListener("click", () => {
+    if (currentModalCode) deleteProduct(currentModalCode);
+  });
+
+  // Xử lý chọn ảnh & nén ảnh trong form
+  document.getElementById("fImageFile").addEventListener("change", async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      showToast("⚠️ Vui lòng chỉ chọn tệp hình ảnh.");
+      e.target.value = "";
+      return;
+    }
+    try {
+      const compressed = await compressImageFile(file);
+      pendingImageBase64 = compressed;
+      document.getElementById("imgPreviewEl").src = compressed;
+      document.getElementById("imgPreviewBox").style.display = "flex";
+    } catch (err) {
+      showToast("⚠️ Không thể tải ảnh này.");
+    }
+  });
+
+  document.getElementById("btnRemoveImg").addEventListener("click", () => {
+    pendingImageBase64 = null;
+    document.getElementById("fImageFile").value = "";
+    document.getElementById("imgPreviewBox").style.display = "none";
+  });
+
+  // Lưu Thêm / Sửa sản phẩm + Kiểm tra trùng mã
+  document.getElementById("productForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const originalCode = document.getElementById("editingOriginalCode").value.trim();
+    const code = document.getElementById("fCode").value.trim();
+    const name = document.getElementById("fName").value.trim();
+    const cat = document.getElementById("fCat").value;
+    const material = document.getElementById("fMaterial").value.trim() || "Đồng thau / Hợp kim tiêu chuẩn";
+    const size = document.getElementById("fSize").value.trim() || "Theo thông số thực tế";
+    const keyType = document.getElementById("fKeyType").value.trim() || "Tiêu chuẩn Việt-Tiệp";
+    const usage = document.getElementById("fUsage").value.trim() || "Dân dụng & công trình";
+
+    if (!code || !name) {
+      showToast("⚠️ Vui lòng nhập đầy đủ Mã số và Tên sản phẩm!");
+      return;
+    }
+
+    // Kiểm tra trùng mã (không phân biệt hoa thường)
+    const isDuplicate = products.some(
+      p => p.code.toLowerCase() === code.toLowerCase() && p.code.toLowerCase() !== originalCode.toLowerCase()
+    );
+    if (isDuplicate) {
+      showToast(`⚠️ Mã #${code} đã tồn tại! Vui lòng nhập mã khác hoặc sửa mã cũ.`);
+      document.getElementById("fCode").focus();
+      return;
+    }
+
+    const shapeMap = {
+      treo: "padlock_brass",
+      ngang: "horizontal_lock",
+      taygat: "lever_lock",
+      namtron: "knob_lock",
+      so: "combo_lock",
+      xe: "disc_lock"
+    };
+
+    if (originalCode) {
+      const idx = products.findIndex(p => p.code === originalCode);
+      if (idx !== -1) {
+        products[idx] = {
+          ...products[idx],
+          code,
+          name,
+          cat,
+          material,
+          size,
+          keyType,
+          usage,
+          shape: shapeMap[cat] || products[idx].shape,
+          customImage: pendingImageBase64
+        };
+      }
+      showToast("✅ Đã cập nhật mã #" + code);
+    } else {
+      products.unshift({
+        code,
+        name,
+        cat,
+        material,
+        size,
+        keyType,
+        usage,
+        shape: shapeMap[cat] || "padlock_brass",
+        customImage: pendingImageBase64
+      });
+      showToast("✅ Đã thêm mã #" + code);
+    }
+
+    saveProductsToStorage();
+    document.getElementById("formModal").classList.remove("open");
+    renderTaxonomy();
+    renderProducts();
+  });
+
+  // Sao lưu ra file JSON
+  document.getElementById("btnExportJson").addEventListener("click", () => {
+    try {
+      const dataStr = JSON.stringify(products, null, 2);
+      const blob = new Blob([dataStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const today = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `khoa-viet-tiep-backup-${today}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("⬇️ Đã tải tệp sao lưu về máy!");
+    } catch (e) {
+      showToast("⚠️ Trình duyệt không hỗ trợ tải tệp trực tiếp.");
+    }
+  });
+
+  // Khôi phục từ file JSON
+  document.getElementById("importJsonInput").addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const parsed = JSON.parse(ev.target.result);
+        if (!Array.isArray(parsed) || parsed.length === 0) {
+          throw new Error("Dữ liệu không hợp lệ");
+        }
+        const cleaned = [];
+        const seen = new Set();
+        parsed.forEach(item => {
+          const c = String(item.code || "").trim();
+          const n = String(item.name || "").trim();
+          if (!c || !n || seen.has(c.toLowerCase())) return;
+          seen.add(c.toLowerCase());
+          cleaned.push({
+            code: c,
+            name: n,
+            cat: CATEGORIES.some(cat => cat.id === item.cat && cat.id !== "all") ? item.cat : "treo",
+            material: String(item.material || "Đồng thau / Hợp kim tiêu chuẩn"),
+            size: String(item.size || "Theo thông số thực tế"),
+            keyType: String(item.keyType || "Tiêu chuẩn Việt-Tiệp"),
+            usage: String(item.usage || "Dân dụng & công trình"),
+            shape: String(item.shape || "padlock_brass"),
+            customImage: isSafeImageUrl(item.customImage) ? item.customImage : null
+          });
+        });
+
+        if (cleaned.length === 0) throw new Error("Không có mã hợp lệ");
+        products = cleaned;
+        saveProductsToStorage();
+        renderTaxonomy();
+        renderProducts();
+        document.getElementById("backupModal").classList.remove("open");
+        showToast(`✅ Đã khôi phục ${cleaned.length} mã khóa!`);
+      } catch (err) {
+        showToast("⚠️ Tệp sao lưu bị lỗi hoặc không đúng định dạng!");
+      }
+      e.target.value = "";
+    };
+    reader.readAsText(file);
+  });
+
+  // Khôi phục danh sách gốc
+  document.getElementById("btnResetDefault").addEventListener("click", () => {
+    if (!confirm("Khôi phục lại 18 mã chuẩn ban đầu? Dữ liệu thêm mới sẽ bị xóa nếu bạn chưa sao lưu.")) return;
+    products = DEFAULT_PRODUCTS.map(p => ({ ...p }));
+    saveProductsToStorage();
+    renderTaxonomy();
+    renderProducts();
+    document.getElementById("backupModal").classList.remove("open");
+    showToast("🔄 Đã khôi phục danh sách chuẩn Việt-Tiệp!");
+  });
+
+  // Khởi chạy ứng dụng
+  loadProducts();
+  renderTabs();
+  renderTaxonomy();
+  renderProducts();
+</script>
+</body>
+</html>
